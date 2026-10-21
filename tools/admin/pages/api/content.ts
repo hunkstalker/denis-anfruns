@@ -85,6 +85,9 @@ function getRecursiveFiles(dir: string, collection: string, items: any[] = []) {
 }
 
 export const GET: APIRoute = async () => {
+	// Defense in depth: this route is injected only in dev.
+	if (!import.meta.env.DEV) return new Response(null, { status: 404 })
+
 	const notesItems = getRecursiveFiles(path.join(CONTENT_DIR, 'notes'), 'notes')
 	const devlogItems = getRecursiveFiles(path.join(CONTENT_DIR, 'devlogs'), 'devlogs')
 
@@ -92,6 +95,9 @@ export const GET: APIRoute = async () => {
 	const allItems = [...notesItems, ...devlogItems]
 
 	return new Response(JSON.stringify(allItems), {
-		headers: { 'Content-Type': 'application/json' },
+		headers: {
+			'Content-Type': 'application/json',
+			'Cache-Control': 'no-store',
+		},
 	})
 }

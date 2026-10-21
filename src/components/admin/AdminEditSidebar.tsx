@@ -146,6 +146,7 @@ export default function AdminEditSidebar({
 							// API Call
 							fetch('/api/admin/update', {
 								method: 'POST',
+								headers: { 'Content-Type': 'application/json' },
 								body: JSON.stringify({ updates: updatesList })
 							}).then(res => {
 								if (res.ok) alert("Dates distributed successfully!");

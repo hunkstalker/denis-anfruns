@@ -5,6 +5,8 @@ import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import svgr from 'vite-plugin-svgr'
 
+import adminDevRoutes from './tools/admin/integration.mjs'
+
 import { unified } from '@astrojs/markdown-remark'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
@@ -26,6 +28,7 @@ export default defineConfig({
 			},
 		}),
 		mdx(),
+		adminDevRoutes(),
 	],
 	markdown: {
 		processor: unified({

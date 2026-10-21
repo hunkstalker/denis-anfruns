@@ -336,6 +336,7 @@ export default function AdminDashboard() {
 		try {
 			await fetch('/api/admin/update', {
 				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ updates: updatesList })
 			});
 		} catch (e) {

@@ -2,22 +2,66 @@ import type { APIRoute } from 'astro'
 import fs from 'fs'
 import path from 'path'
 
-// export const prerender = false // Disabled for static build consistency
+const CONTENT_DIR = path.resolve(process.cwd(), 'src', 'content')
+
+function isAllowedMetaFile(filePath: unknown): filePath is string {
+	if (typeof filePath !== 'string' || filePath.length === 0) return false
+
+	try {
+		const contentRoot = fs.realpathSync(CONTENT_DIR)
+		const resolved = fs.realpathSync(filePath)
+		const relative = path.relative(contentRoot, resolved)
+
+		return (
+			relative !== '' &&
+			relative !== '..' &&
+			!relative.startsWith(`..${path.sep}`) &&
+			!path.isAbsolute(relative) &&
+			path.basename(resolved) === 'meta.json'
+		)
+	} catch {
+		return false
+	}
+}
+
+function jsonResponse(body: unknown, status = 200) {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: {
+			'Content-Type': 'application/json',
+			'Cache-Control': 'no-store',
+		},
+	})
+}
 
 export const POST: APIRoute = async ({ request }) => {
+	// Defense in depth: this route is injected only in dev, but never allow writes elsewhere.
+	if (!import.meta.env.DEV) return new Response(null, { status: 404 })
+
+	const contentType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+	if (contentType !== 'application/json') {
+		return jsonResponse({ error: 'Unsupported Media Type' }, 415)
+	}
+
+	// Reject cross-site form/fetch requests (simple requests can bypass CORS preflight).
+	const fetchSite = request.headers.get('sec-fetch-site')
+	if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+		return jsonResponse({ error: 'Forbidden' }, 403)
+	}
+
 	try {
 		const body = await request.json()
 		const { updates } = body // Expecting { updates: [{ filePath, data }] }
 
 		if (!Array.isArray(updates)) {
-			return new Response(JSON.stringify({ error: 'Invalid payload format' }), { status: 400 })
+			return jsonResponse({ error: 'Invalid payload format' }, 400)
 		}
 
 		const results = updates.map((update: any) => {
 			const { filePath, ...fieldsToUpdate } = update
 
-			if (!fs.existsSync(filePath)) {
-				return { filePath, status: 'error', message: 'File not found' }
+			if (!isAllowedMetaFile(filePath)) {
+				return { filePath, status: 'error', message: 'File not allowed' }
 			}
 
 			const currentContent = fs.readFileSync(filePath, 'utf-8')
@@ -77,7 +121,7 @@ export const POST: APIRoute = async ({ request }) => {
 
 			// 2. Update meta.json with other fields (and title if it was there)
 			const newJson = { ...json, ...otherFields }
-			// If meta.json didn't have title, and we updated MDX, we don't add title to meta.json. Only if it was there.
+			// If meta.json didn't have title, and we updated MDX, we don't add it to meta.json. Only if it was there.
 			if (!json.title && title !== undefined) {
 				// Ensure we don't accidentally add it
 				delete newJson.title
@@ -87,10 +131,8 @@ export const POST: APIRoute = async ({ request }) => {
 			return { filePath, status: 'success' }
 		})
 
-		return new Response(JSON.stringify({ success: true, results }), {
-			headers: { 'Content-Type': 'application/json' },
-		})
+		return jsonResponse({ success: true, results })
 	} catch (e) {
-		return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500 })
+		return jsonResponse({ error: (e as Error).message }, 500)
 	}
 }
