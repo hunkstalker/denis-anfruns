@@ -65,7 +65,7 @@ const technologies = [
 const processText = (text: string) => {
 	let processed = text.replace(
 		/\*\*(.*?)\*\*/g,
-		'<strong class="font-bold text-zinc-900 dark:text-[--tangerine-hover]">$1</strong>',
+		'<strong class="font-bold text-zinc-900 dark:text-[var(--tangerine-hover)]">$1</strong>',
 	)
 
 	technologies.forEach((tech) => {
@@ -144,7 +144,7 @@ const processText = (text: string) => {
 <p class="mt-4">
 			<span
 				id="email-link"
-				class="font-medium text-[--tangerine-hover] no-underline transition-colors hover:text-[--tangerine] dark:text-[--tangerine] dark:hover:text-[--tangerine-hover]"
+				class="font-medium text-[var(--tangerine-hover)] no-underline transition-colors hover:text-[var(--tangerine)] dark:text-[var(--tangerine)] dark:hover:text-[var(--tangerine-hover)]"
 			>
 				<!-- Email loaded via JS to prevent scraping -->
 			</span>

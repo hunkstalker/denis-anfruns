@@ -126,7 +126,7 @@ const storageKey = collection === 'notes' ? 'notes:read-posts' : 'blog:read-post
 			<button class='accordion-trigger flex w-full cursor-pointer list-none items-center justify-between font-medium text-zinc-900 dark:text-zinc-100'>
 				<span class='text-xs flex items-center gap-2 font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500'>
 					Serie:
-					<span class='font-medium normal-case tracking-normal text-[--tangerine-hover] dark:text-[--tangerine]'>
+					<span class='font-medium normal-case tracking-normal text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>
 						{titleInfo}
 					</span>
 				</span>
@@ -199,7 +199,7 @@ const storageKey = collection === 'notes' ? 'notes:read-posts' : 'blog:read-post
 											id={isCurrent ? `current-series-item-${widgetId}` : undefined}>
 											<CheckIcon class='check-icon size-3.5 text-zinc-400 opacity-0 transition-opacity' />
 											{isCurrent && (
-												<div class='current-dot absolute size-2 rounded-full bg-[--tangerine]' />
+												<div class='current-dot absolute size-2 rounded-full bg-[var(--tangerine)]' />
 											)}
 										</div>
 
@@ -210,7 +210,7 @@ const storageKey = collection === 'notes' ? 'notes:read-posts' : 'blog:read-post
 											class={`flex h-14 w-full items-center justify-between gap-4 rounded-lg pl-12 pr-4 text-sm leading-snug transition-colors duration-200 hover:bg-stone-300 dark:hover:bg-zinc-900 ${
 												isCurrent
 													? 'font-bold text-zinc-900 dark:text-white'
-													: 'text-zinc-600 hover:text-[--tangerine-hover] group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-100'
+													: 'text-zinc-600 hover:text-[var(--tangerine-hover)] group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-100'
 											}`}>
 											<span class='line-clamp-2' title={post.title}>
 												{post.title}
@@ -235,7 +235,7 @@ const storageKey = collection === 'notes' ? 'notes:read-posts' : 'blog:read-post
 		<div id={widgetId} class='series-widget'>
 			<h3 class='text-xs mb-4 flex items-center gap-2 font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500'>
 				Serie:
-				<span class='font-medium normal-case tracking-normal text-[--tangerine-hover] dark:text-[--tangerine]'>{titleInfo}</span>
+				<span class='font-medium normal-case tracking-normal text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>{titleInfo}</span>
 			</h3>
 
 			<div class='relative'>
@@ -302,7 +302,7 @@ const storageKey = collection === 'notes' ? 'notes:read-posts' : 'blog:read-post
 									id={isCurrent ? `current-series-item-${widgetId}` : undefined}>
 									<CheckIcon class='check-icon size-3.5 text-zinc-400 opacity-0 transition-opacity' />
 									{isCurrent && (
-										<div class='current-dot absolute size-2 rounded-full bg-[--tangerine]' />
+										<div class='current-dot absolute size-2 rounded-full bg-[var(--tangerine)]' />
 									)}
 								</div>
 
@@ -313,7 +313,7 @@ const storageKey = collection === 'notes' ? 'notes:read-posts' : 'blog:read-post
 									class={`flex h-14 w-full items-center justify-between gap-4 rounded-lg pl-12 pr-4 text-sm leading-snug transition-colors duration-200 hover:bg-stone-300 dark:hover:bg-zinc-900 ${
 										isCurrent
 											? 'font-bold text-zinc-900 dark:text-white'
-											: 'text-zinc-600 hover:text-[--tangerine-hover] group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-100'
+											: 'text-zinc-600 hover:text-[var(--tangerine-hover)] group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-100'
 									}`}>
 									<span class='line-clamp-2' title={post.title}>
 										{post.title}

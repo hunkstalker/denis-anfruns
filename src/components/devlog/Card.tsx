@@ -87,7 +87,7 @@ export default function DevLogCard({ post, lang, labels, layout = 'grid' }: Prop
 	// Esta es la lista de las cards en /blog/devlog
 	if (layout === 'blogList') {
 		return (
-			<article className="group relative flex flex-col gap-3 overflow-hidden rounded-lg border border-zinc-200 bg-stone-100 p-4 shadow-sm transition-all duration-300 hover:scale-[1.02] hover:border-zinc-300 hover:shadow-md dark:border-zinc-700/50 dark:bg-zinc-900 dark:hover:border-zinc-600 sm:p-6">
+			<article className="group relative flex flex-col gap-3 overflow-hidden rounded-lg border border-zinc-200 bg-stone-100 p-4 shadow-xs transition-all duration-300 hover:scale-[1.02] hover:border-zinc-300 hover:shadow-md dark:border-zinc-700/50 dark:bg-zinc-900 dark:hover:border-zinc-600 sm:p-6">
 				{/* Decorative technology logos (fanned if multiple) */}
 				{decorativeIcons.length > 0 && (
 					<div className="pointer-events-none absolute -bottom-8 -right-12 z-0">
@@ -149,7 +149,7 @@ export default function DevLogCard({ post, lang, labels, layout = 'grid' }: Prop
 					{post.data.description}
 				</p>
 
-				<div className="pointer-events-none mt-2 flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors group-hover:text-[--tangerine-hover] dark:group-hover:text-[--tangerine]">
+				<div className="pointer-events-none mt-2 flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors group-hover:text-[var(--tangerine-hover)] dark:group-hover:text-[var(--tangerine)]">
 					{labels.readArticle}
 					<ArrowUpRight className="size-4" />
 				</div>
@@ -159,7 +159,7 @@ export default function DevLogCard({ post, lang, labels, layout = 'grid' }: Prop
 
 	// Esta es el grid de las cards en /devlog
 	return (
-		<article className="devlog-card group relative flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-stone-100 shadow-sm transition-all duration-300 hover:border-zinc-300 hover:shadow-lg dark:border-zinc-700/50 dark:bg-zinc-900 dark:hover:border-zinc-600">
+		<article className="devlog-card group relative flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-stone-100 shadow-xs transition-all duration-300 hover:border-zinc-300 hover:shadow-lg dark:border-zinc-700/50 dark:bg-zinc-900 dark:hover:border-zinc-600">
 			{/* Stretched link for full-card click */}
 			<a href={href} data-astro-prefetch className="absolute inset-0 z-10" aria-label={post.data.title} />
 			
@@ -173,7 +173,7 @@ export default function DevLogCard({ post, lang, labels, layout = 'grid' }: Prop
 					/>
 				)}
 				{/* Overlay Gradient */}
-				<div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
+				<div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
 
 				{/* Content Overlay */}
 				<div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
@@ -217,7 +217,7 @@ export default function DevLogCard({ post, lang, labels, layout = 'grid' }: Prop
 					{post.data.description}
 				</p>
 
-				<div className="mt-3 flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors group-hover:text-[--tangerine-hover] dark:group-hover:text-[--tangerine]">
+				<div className="mt-3 flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors group-hover:text-[var(--tangerine-hover)] dark:group-hover:text-[var(--tangerine)]">
 					{labels.readArticle}
 					<ArrowUpRight className="size-4" />
 				</div>

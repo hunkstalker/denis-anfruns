@@ -22,11 +22,11 @@ I will start each project by breaking down ideas and analyzing needs. I will try
 
 ## My Goal
 
-What I intend is to fight with <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>React</span> to learn it better along with <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>TypeScript</span> by creating an application from scratch and using modern technologies. The idea simply stems from necessity, since at work I am trying to diversify my profile because until now I have spent 4 years with <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>Power Apps</span>, a few months fixing style errors in projects already in production with React, and on my own site developed in <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>Astro</span>. Finally, I need to fill my portfolio with some project, so if this project is successful, it could be the first one.
+What I intend is to fight with <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>React</span> to learn it better along with <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>TypeScript</span> by creating an application from scratch and using modern technologies. The idea simply stems from necessity, since at work I am trying to diversify my profile because until now I have spent 4 years with <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>Power Apps</span>, a few months fixing style errors in projects already in production with React, and on my own site developed in <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>Astro</span>. Finally, I need to fill my portfolio with some project, so if this project is successful, it could be the first one.
 
 Incidentally, this project also gives me content to liven up my portfolio and create something I've wanted to do for a very long time: a digital garden. A place to leave my ideas, discoveries, or progress in development.
 
-In the course of developing this project, StarDraw ✨😎, I don't just seek to clone functionalities, but also <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>understand "how" some things work behind the scenes</span> and contribute some ideas of my own that make my tool more useful than what Excalidraw offers me. The project will be FOSS and will be published on GitHub so that anyone can use or contribute to it. Also, I will weigh the idea of keeping it in production if costs don't skyrocket.
+In the course of developing this project, StarDraw ✨😎, I don't just seek to clone functionalities, but also <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>understand "how" some things work behind the scenes</span> and contribute some ideas of my own that make my tool more useful than what Excalidraw offers me. The project will be FOSS and will be published on GitHub so that anyone can use or contribute to it. Also, I will weigh the idea of keeping it in production if costs don't skyrocket.
 
 Having reached this point, the decided technologies are:
 
@@ -50,7 +50,7 @@ While I learn, I want to build an Excalidraw clone but customized to my taste, b
 - Better text color management.
 - Support for node or database type diagrams.
 
-Important parts I want to maintain are the <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>"local first" philosophy</span> and the possibility of exporting projects in a format that can later be loaded and edited.
+Important parts I want to maintain are the <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>"local first" philosophy</span> and the possibility of exporting projects in a format that can later be loaded and edited.
 
 ### Tech Stack
 
@@ -60,7 +60,7 @@ I haven't worked much on projects from scratch with React, but from everything I
 
 #### 2. Canvas Library
 
-This would be the most important piece of the project, obviously it is something I am not going to build from scratch, not today 🤣, and since I have no idea how to develop this type of application I ask Gemini 3 to see what it recommends using and its answer is <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>Konva</span>. According to what it says, Konva is a library for handling the canvas.
+This would be the most important piece of the project, obviously it is something I am not going to build from scratch, not today 🤣, and since I have no idea how to develop this type of application I ask Gemini 3 to see what it recommends using and its answer is <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>Konva</span>. According to what it says, Konva is a library for handling the canvas.
 
 <div class="relative mb-6 mt-2 rounded-xl rounded-tl-none border border-blue-100 bg-blue-50 p-4 text-blue-900 shadow-sm dark:border-blue-800/50 dark:bg-blue-900/20 dark:text-blue-100">
 	<p class="m-0 italic">
@@ -70,7 +70,7 @@ This would be the most important piece of the project, obviously it is something
 	</p>
 </div>
 
-Well, and since I'm not going to settle for the first option, I keep looking for alternatives, and along the way I discover <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>Fabric.js</span>, which is also a widely used library for canvas handling. Indecisive and being a bit of a performance fan, I look for documentation on the matter and find a recent article.
+Well, and since I'm not going to settle for the first option, I keep looking for alternatives, and along the way I discover <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>Fabric.js</span>, which is also a widely used library for canvas handling. Indecisive and being a bit of a performance fan, I look for documentation on the matter and find a recent article.
 
 <a
 	href="https://medium.com/@www.blog4j.com/konva-js-vs-fabric-js-in-depth-technical-comparison-and-use-case-analysis-9c247968dd0f"
@@ -85,7 +85,7 @@ It's hard to decide, what I think is that it's likely I will never take full adv
 
 #### 3. Global State Management
 
-I have this quite clear. <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>Zustand</span> is a lightweight and widely used library. It's not the only option, and along the way I read about a new competitor that has much better performance, <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>Overwatch TS</span>, but I'll stick with Zustand because I don't plan to complicate things either. I note down Overwatch for some future project. Here the goal is to learn React and for that I shouldn't complicate myself too much, plus this philosophy is the correct one if I don't want to end up abandoning the project, I need to break the barrier and publish my first project.
+I have this quite clear. <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>Zustand</span> is a lightweight and widely used library. It's not the only option, and along the way I read about a new competitor that has much better performance, <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>Overwatch TS</span>, but I'll stick with Zustand because I don't plan to complicate things either. I note down Overwatch for some future project. Here the goal is to learn React and for that I shouldn't complicate myself too much, plus this philosophy is the correct one if I don't want to end up abandoning the project, I need to break the barrier and publish my first project.
 
 I leave you with an article comparing two of the main global state management libraries and Overwatch TS. I mean, really, if what they say about Overwatch TS is true, it seems it wipes the floor with them. But it's a bit like the Konva case, is it worth it for small projects with low demands?
 
@@ -98,7 +98,7 @@ I leave you with an article comparing two of the main global state management li
 
 #### 4. Auxiliary Tools
 
-I asked Gemini 3 some things regarding whether Fabric.js or Konva offered functionalities to organize layers or UI elements easily with Drag & Drop and it recommended using <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>SortableJS</span>.
+I asked Gemini 3 some things regarding whether Fabric.js or Konva offered functionalities to organize layers or UI elements easily with Drag & Drop and it recommended using <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>SortableJS</span>.
 
 I suppose later when I get to the topic I will investigate it better, but for now I saw this other article comparing three libraries to handle drag & drop in React.
 
@@ -109,7 +109,7 @@ I suppose later when I get to the topic I will investigate it better, but for no
 	react-dnd, sortablejs, vuedraggable
 </a>
 
-Finally, while doing tests I started using <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>lucide-react</span> icons so in this project I will keep using them.
+Finally, while doing tests I started using <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>lucide-react</span> icons so in this project I will keep using them.
 
 ### First Steps of Development
 
@@ -274,6 +274,6 @@ At the end of each article, I will try to leave the link to the specific GitHub 
 	/>
 </div>
 
-Great! And with this I have the whole initial process of creating a project in Vite + React leaving it completely clean. And we have it uploaded to GitHub. Here it will remain for when anyone wants to consult it. <span class='text-[--tangerine-hover] dark:text-[--tangerine]'>This is not a guide, but you can learn with me.</span>
+Great! And with this I have the whole initial process of creating a project in Vite + React leaving it completely clean. And we have it uploaded to GitHub. Here it will remain for when anyone wants to consult it. <span class='text-[var(--tangerine-hover)] dark:text-[var(--tangerine)]'>This is not a guide, but you can learn with me.</span>
 
 In the next entry I will get on with the project structure creating the main folders and files and creating the Canvas with Fabric.js.

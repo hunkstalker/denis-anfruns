@@ -1,8 +1,8 @@
 import { defineConfig, svgoOptimizer } from 'astro/config'
-import tailwind from '@astrojs/tailwind'
 import react from '@astrojs/react'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
+import tailwindcss from '@tailwindcss/vite'
 import svgr from 'vite-plugin-svgr'
 
 import adminDevRoutes from './tools/admin/integration.mjs'
@@ -15,7 +15,6 @@ import rehypeKatex from 'rehype-katex'
 export default defineConfig({
 	site: 'https://denis-anfruns.dev',
 	integrations: [
-		tailwind(),
 		react(),
 		sitemap({
 			i18n: {
@@ -50,7 +49,7 @@ export default defineConfig({
 		},
 	},
 	vite: {
-		plugins: [svgr()],
+		plugins: [tailwindcss(), svgr()],
 		build: {
 			rollupOptions: {
 				external: ['/pagefind/pagefind.js'],

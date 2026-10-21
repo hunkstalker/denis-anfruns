@@ -1,6 +1,7 @@
 import eslintPluginAstro from 'eslint-plugin-astro'
 import eslintPluginTailwind from 'eslint-plugin-tailwindcss'
 import tseslint from '@typescript-eslint/eslint-plugin'
+import { fileURLToPath } from 'node:url'
 
 export default [
 	// Global ignores
@@ -25,7 +26,14 @@ export default [
 	...eslintPluginAstro.configs['jsx-a11y-recommended'],
 
 	// Tailwind CSS
-	...eslintPluginTailwind.configs['flat/recommended'],
+	eslintPluginTailwind.configs.recommended,
+	{
+		settings: {
+			tailwindcss: {
+				cssConfigPath: fileURLToPath(new URL('./src/styles/global.css', import.meta.url)),
+			},
+		},
+	},
 
 	// Custom Rules
 	{

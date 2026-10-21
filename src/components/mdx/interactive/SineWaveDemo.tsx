@@ -66,7 +66,7 @@ export default function SineWaveDemo({ showControls = false }: SineWaveDemoProps
   const toggleAnimation = () => setIsAnimating(!isAnimating);
 
   return (
-    <div className="my-8 flex flex-col gap-4 rounded-lg border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="my-8 flex flex-col gap-4 rounded-lg border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
       {/* Visualization */}
       <div className="relative flex justify-center bg-zinc-50 dark:bg-black/20 rounded-lg overflow-hidden py-4">
         <svg width={canvasWidth} height={canvasHeight} className="overflow-visible">
@@ -101,7 +101,7 @@ export default function SineWaveDemo({ showControls = false }: SineWaveDemoProps
           <line 
             x1={circleCenterX} y1={circleCenterY} 
             x2={pointX} y2={pointY} 
-            className="stroke-[--tangerine]" 
+            className="stroke-[var(--tangerine)]"
             strokeWidth="3"
           />
           
@@ -137,7 +137,7 @@ export default function SineWaveDemo({ showControls = false }: SineWaveDemoProps
             cx={pointX} 
             cy={pointY} 
             r="8" 
-            className="fill-[--tangerine]"
+            className="fill-[var(--tangerine)]"
           />
           
           {/* Wave path */}
@@ -176,10 +176,10 @@ export default function SineWaveDemo({ showControls = false }: SineWaveDemoProps
         </svg>
         
         {isAnimating && (
-          <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-[--tangerine] backdrop-blur dark:bg-black/50">
+          <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-[var(--tangerine)] backdrop-blur dark:bg-black/50">
             <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[--tangerine] opacity-75"></span>
-              <span className="relative inline-flex size-2 rounded-full bg-[--tangerine]"></span>
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--tangerine)] opacity-75"></span>
+              <span className="relative inline-flex size-2 rounded-full bg-[var(--tangerine)]"></span>
             </span>
             Animación
           </div>
@@ -226,7 +226,7 @@ export default function SineWaveDemo({ showControls = false }: SineWaveDemoProps
               step="0.5"
               value={speed}
               onChange={(e) => setSpeed(parseFloat(e.target.value))}
-              className="w-20 h-1 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[--tangerine]"
+              className="w-20 h-1 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[var(--tangerine)]"
             />
             <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400">{speed}x</span>
           </div>

@@ -53,7 +53,7 @@ const showViewAll = limit && allNotes.length > limit
 					<a
 						href={lang === 'es' ? '/notes' : `/${lang}/notes`}
 						data-astro-prefetch="hover"
-						class="group flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-[--tangerine-hover] dark:hover:text-[--tangerine]"
+						class="group flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-[var(--tangerine-hover)] dark:hover:text-[var(--tangerine)]"
 					>
 						{t('home.view.all')}
 						<ArrowLink class="size-4 transition-transform group-hover:translate-x-1" />

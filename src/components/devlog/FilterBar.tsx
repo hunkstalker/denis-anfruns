@@ -19,7 +19,7 @@ export default function DevLogFilterBar({
 				onClick={() => onSelectTag(null)}
 				className={`w-24 shrink-0 rounded-full border py-1.5 text-center text-sm font-medium transition-colors ${
 					mounted && selectedTag === null
-						? 'border-[--tangerine-hover] bg-[--tangerine-hover] text-zinc-900 dark:border-[--tangerine] dark:bg-[--tangerine] dark:text-zinc-900'
+						? 'border-[var(--tangerine-hover)] bg-[var(--tangerine-hover)] text-zinc-900 dark:border-[var(--tangerine)] dark:bg-[var(--tangerine)] dark:text-zinc-900'
 						: 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800'
 				}`}
 			>
@@ -31,7 +31,7 @@ export default function DevLogFilterBar({
 					onClick={() => onSelectTag(tag === selectedTag ? null : tag)}
 					className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
 						mounted && selectedTag === tag
-							? 'border-[--tangerine-hover] bg-[--tangerine-hover] text-zinc-900 dark:border-[--tangerine] dark:bg-[--tangerine] dark:text-zinc-900'
+							? 'border-[var(--tangerine-hover)] bg-[var(--tangerine-hover)] text-zinc-900 dark:border-[var(--tangerine)] dark:bg-[var(--tangerine)] dark:text-zinc-900'
 							: 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800'
 					}`}
 				>

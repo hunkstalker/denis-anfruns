@@ -116,7 +116,7 @@ export default function MobileMenu({ items, lang = 'es' }: Props) {
 	}, [])
 
 	// Manage items locally
-	const [menuItems, setMenuItems] = useState(items)
+	const [menuItems] = useState(items)
 
 	// Bloquear scroll cuando el menú está abierto
 	useEffect(() => {

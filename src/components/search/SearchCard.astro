@@ -20,7 +20,7 @@ const isDesktop = mode === 'desktop'
 		<a
 			href={href}
 			class:list={[
-				'group relative block h-full min-h-[140px] overflow-hidden rounded-xl bg-white/90 p-5 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-1 hover:ring-[--tangerine] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[--tangerine]',
+				'group relative block h-full min-h-[140px] overflow-hidden rounded-xl bg-white/90 p-5 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-1 hover:ring-[var(--tangerine)] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[var(--tangerine)]',
 				{ 'extra-item hidden': isExtraItem },
 			]}
 		>
@@ -33,11 +33,11 @@ const isDesktop = mode === 'desktop'
 						{date.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' })}
 					</time>
 				)}
-				<span class="opacity-0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[--tangerine-hover] group-hover:opacity-100 dark:group-hover:text-[--tangerine]">
+				<span class="opacity-0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--tangerine-hover)] group-hover:opacity-100 dark:group-hover:text-[var(--tangerine)]">
 					<Fragment set:html={ArrowUpRightIcon} />
 				</span>
 			</div>
-			<div class="text-base font-semibold leading-tight text-zinc-800 transition-colors group-hover:text-[--tangerine-hover] dark:text-zinc-100 dark:group-hover:text-[--tangerine]">
+			<div class="text-base font-semibold leading-tight text-zinc-800 transition-colors group-hover:text-[var(--tangerine-hover)] dark:text-zinc-100 dark:group-hover:text-[var(--tangerine)]">
 				{title}
 			</div>
 			{description && (
@@ -49,9 +49,9 @@ const isDesktop = mode === 'desktop'
 	) : (
 		<a
 			href={href}
-			class="group block rounded-xl bg-white/90 p-3 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-1 hover:ring-[--tangerine] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[--tangerine]"
+			class="group block rounded-xl bg-white/90 p-3 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-1 hover:ring-[var(--tangerine)] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[var(--tangerine)]"
 		>
-			<h4 class="text-sm font-medium text-zinc-800 transition-colors group-hover:text-[--tangerine-hover] dark:text-zinc-200 dark:group-hover:text-[--tangerine]">
+			<h4 class="text-sm font-medium text-zinc-800 transition-colors group-hover:text-[var(--tangerine-hover)] dark:text-zinc-200 dark:group-hover:text-[var(--tangerine)]">
 				{title}
 			</h4>
 			{description ? (

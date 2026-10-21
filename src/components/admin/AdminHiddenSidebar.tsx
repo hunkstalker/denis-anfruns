@@ -53,7 +53,7 @@ export default function AdminHiddenSidebar({
 							initial={{ opacity: 0, y: 10 }}
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, scale: 0.9 }}
-							className="p-3 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm group flex justify-between items-center gap-2"
+							className="p-3 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-xs group flex justify-between items-center gap-2"
 						>
 							<div className="flex-1 min-w-0">
 								<h4 className="font-medium text-xs text-zinc-700 dark:text-zinc-200 truncate">{item.title || item.id}</h4>

@@ -257,12 +257,12 @@ export default function SearchResultsClient({
 			href={item.url}
 			className={
 				isDesktop
-					? 'group block h-full min-h-[140px] overflow-hidden rounded-xl bg-white/90 p-4 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-[--tangerine] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[--tangerine]'
-					: 'group block rounded-xl bg-white/90 p-3 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-1 hover:ring-[--tangerine] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[--tangerine]'
+					? 'group block h-full min-h-[140px] overflow-hidden rounded-xl bg-white/90 p-4 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-[var(--tangerine)] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[var(--tangerine)]'
+					: 'group block rounded-xl bg-white/90 p-3 ring-1 ring-zinc-200/50 transition-all duration-200 ease-out hover:bg-white hover:shadow-lg hover:ring-1 hover:ring-[var(--tangerine)] dark:bg-zinc-900/90 dark:ring-zinc-700/50 dark:hover:bg-zinc-800 dark:hover:ring-[var(--tangerine)]'
 			}
 		>
 			<div
-				className={`font-medium text-zinc-800 transition-colors group-hover:text-[--tangerine-hover] dark:text-zinc-200 dark:group-hover:text-[--tangerine] ${isDesktop ? 'text-sm' : 'text-sm'}`}
+				className={`font-medium text-zinc-800 transition-colors group-hover:text-[var(--tangerine-hover)] dark:text-zinc-200 dark:group-hover:text-[var(--tangerine)] ${isDesktop ? 'text-sm' : 'text-sm'}`}
 			>
 				{item.meta.title}
 			</div>
@@ -318,7 +318,7 @@ export default function SearchResultsClient({
 								onClick={() => setFilter((current) => (current === chip.id ? 'all' : chip.id))}
 								className={`filter-chip text-xs whitespace-nowrap rounded-full px-4 py-1.5 font-medium transition-all ${
 									filter === chip.id
-										? 'active bg-[--tangerine] text-zinc-900'
+										? 'active bg-[var(--tangerine)] text-zinc-900'
 										: 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
 								}`}
 							>

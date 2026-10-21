@@ -156,7 +156,7 @@ export default function AdminEditSidebar({
 								alert("Error distributing dates");
 							});
 						}}
-						className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors shadow-sm"
+						className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors shadow-xs"
 					>
 						Apply Distributed Dates
 					</button>
@@ -189,7 +189,7 @@ export default function AdminEditSidebar({
 							setEditingItem({ ...editingItem!, tags: mergedTags });
 							alert("Tags merged in form! Click Save (Cmd+S) or Apply to finish.");
 						}}
-						className="px-3 py-1 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded shadow-sm transition-colors"
+						className="px-3 py-1 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-sm shadow-xs transition-colors"
 					>
 						Merge Tags
 					</button>

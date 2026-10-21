@@ -81,7 +81,7 @@ export default function TilCard({ post, lang, labels, badgeVariant = 'solid' }: 
 	const decorativeIcons = getDecorativeIcons(post)
 
 	return (
-		<article className="note-card group relative flex h-full min-h-[233px] flex-col gap-3 overflow-hidden rounded-lg border border-zinc-200 bg-stone-100 p-4 shadow-sm transition-all duration-300 hover:scale-[1.02] hover:border-black/15 hover:shadow-md dark:border-zinc-700/50 dark:bg-zinc-900 dark:hover:border-white/15 sm:p-6">
+		<article className="note-card group relative flex h-full min-h-[233px] flex-col gap-3 overflow-hidden rounded-lg border border-zinc-200 bg-stone-100 p-4 shadow-xs transition-all duration-300 hover:scale-[1.02] hover:border-black/15 hover:shadow-md dark:border-zinc-700/50 dark:bg-zinc-900 dark:hover:border-white/15 sm:p-6">
 			{/* Full-card clickable link overlay */}
 			<a
 				href={href}
@@ -128,7 +128,7 @@ export default function TilCard({ post, lang, labels, badgeVariant = 'solid' }: 
 						})}
 					</time>
 					{post.data.series && (
-						<span className="text-[10px] font-bold uppercase tracking-wider text-[--tangerine]">
+						<span className="text-[10px] font-bold uppercase tracking-wider text-[var(--tangerine)]">
 							{seriesBadgeText}
 						</span>
 					)}
@@ -151,7 +151,7 @@ export default function TilCard({ post, lang, labels, badgeVariant = 'solid' }: 
 				</p>
 			)}
 
-			<div className="pointer-events-none mt-auto flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors group-hover:text-[--tangerine-hover] dark:group-hover:text-[--tangerine]">
+			<div className="pointer-events-none mt-auto flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors group-hover:text-[var(--tangerine-hover)] dark:group-hover:text-[var(--tangerine)]">
 				{readText}
 				<ArrowUpRight className="size-4" />
 			</div>

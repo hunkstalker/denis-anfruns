@@ -200,7 +200,7 @@ const searchTitle = getSeriesTitle()
 			<div class="flex items-center justify-between">
 				<button
 					id="scroll-to-top"
-					class="group flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-[--tangerine-hover] dark:hover:text-[--tangerine]"
+					class="group flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-[var(--tangerine-hover)] dark:hover:text-[var(--tangerine)]"
 				>
 					<ChevronUp class="transition-transform group-hover:-translate-y-0.5" />
 					{t('blog.backToTop')}
@@ -210,7 +210,7 @@ const searchTitle = getSeriesTitle()
 					nextPost && (
 						<a
 							href={lang === 'es' ? `/devlogs/${getBaseSlug(nextPost.slug)}/` : `/${lang}/devlogs/${getBaseSlug(nextPost.slug)}/`}
-							class="group flex items-center gap-2 text-sm font-medium text-zinc-500 no-underline transition-colors hover:text-[--tangerine-hover] dark:hover:text-[--tangerine]"
+							class="group flex items-center gap-2 text-sm font-medium text-zinc-500 no-underline transition-colors hover:text-[var(--tangerine-hover)] dark:hover:text-[var(--tangerine)]"
 						>
 							{t('blog.nextPost')}
 							<ChevronRight class="transition-transform group-hover:translate-x-1" />

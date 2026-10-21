@@ -92,7 +92,7 @@ export default function VectorDemo() {
   }
 
   return (
-    <div className="my-8 flex flex-col gap-6 rounded-lg border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="my-8 flex flex-col gap-6 rounded-lg border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
       {/* Visualization Area - Centered & Prominent */}
       <div className="relative flex justify-center bg-zinc-50 dark:bg-black/20 rounded-lg overflow-hidden py-4">
         <svg width={canvasWidth} height={canvasHeight} className="">
@@ -133,19 +133,19 @@ export default function VectorDemo() {
             x1={centerX} y1={centerY} 
             x2={endX} 
             y2={endY} 
-            className="stroke-[--tangerine] transition-all duration-300" 
+            className="stroke-[var(--tangerine)] transition-all duration-300"
             strokeWidth="4" 
             strokeLinecap="round"
           />
           <circle cx={centerX} cy={centerY} r="4" className="fill-zinc-500" />
-          <circle cx={endX} cy={endY} r="6" className="fill-[--tangerine] transition-all duration-300" />
+          <circle cx={endX} cy={endY} r="6" className="fill-[var(--tangerine)] transition-all duration-300" />
 
           {/* Labels - Adjusted to keep inside bounds */}
            <text 
              x={endX + (displayX >= 0 ? 10 : -10)} 
              y={endY + (displayY >= 0 ? 20 : -10)} 
              textAnchor={displayX >= 0 ? "start" : "end"}
-             className="fill-[--tangerine] text-xs font-bold font-mono transition-all duration-300"
+             className="fill-[var(--tangerine)] text-xs font-bold font-mono transition-all duration-300"
            >
              ({displayX.toFixed(2)}, {displayY.toFixed(2)})
            </text>
@@ -154,10 +154,10 @@ export default function VectorDemo() {
            Y+ (Abajo)
         </div>
         {isAnimating && (
-           <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-[--tangerine] backdrop-blur dark:bg-black/50">
+           <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-[var(--tangerine)] backdrop-blur dark:bg-black/50">
              <span className="relative flex size-2">
-               <span className="absolute inline-flex size-full animate-ping rounded-full bg-[--tangerine] opacity-75"></span>
-               <span className="relative inline-flex size-2 rounded-full bg-[--tangerine]"></span>
+               <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--tangerine)] opacity-75"></span>
+               <span className="relative inline-flex size-2 rounded-full bg-[var(--tangerine)]"></span>
              </span>
              Demo Automática
            </div>
@@ -173,25 +173,25 @@ export default function VectorDemo() {
           <div className="flex flex-col items-center gap-2">
             <button 
               onMouseDown={() => handleManualInput(0, -1)} 
-              className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.y === -1 ? 'bg-[--tangerine] text-white border-[--tangerine]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
+              className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.y === -1 ? 'bg-[var(--tangerine)] text-white border-[var(--tangerine)]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
             >W</button>
             <div className="flex gap-2">
               <button 
                 onMouseDown={() => handleManualInput(-1, 0)}
-                className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.x === -1 ? 'bg-[--tangerine] text-white border-[--tangerine]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
+                className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.x === -1 ? 'bg-[var(--tangerine)] text-white border-[var(--tangerine)]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
               >A</button>
               <button 
                 onMouseDown={() => handleManualInput(0, 1)}
-                 className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.y === 1 ? 'bg-[--tangerine] text-white border-[--tangerine]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
+                 className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.y === 1 ? 'bg-[var(--tangerine)] text-white border-[var(--tangerine)]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
               >S</button>
               <button 
                 onMouseDown={() => handleManualInput(1, 0)}
-                 className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.x === 1 ? 'bg-[--tangerine] text-white border-[--tangerine]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
+                 className={`flex size-12 items-center justify-center rounded-lg border font-mono text-xl font-bold transition-all ${input.x === 1 ? 'bg-[var(--tangerine)] text-white border-[var(--tangerine)]' : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 shadow-sm'}`}
               >D</button>
             </div>
             
             { !isAnimating ? (
-               <button onClick={restartAnimation} className="mt-3 text-xs text-[--tangerine] font-medium hover:underline">
+               <button onClick={restartAnimation} className="mt-3 text-xs text-[var(--tangerine)] font-medium hover:underline">
                  ▶ Ver animación automática
                </button>
             ) : (
@@ -219,7 +219,7 @@ export default function VectorDemo() {
            <label className="flex items-center gap-3 cursor-pointer group">
              <div className="relative">
                <input type="checkbox" checked={isNormalized} onChange={toggleNormalize} className="peer sr-only" />
-               <div className="h-5 w-9 rounded-full bg-zinc-200 after:absolute after:left-[2px] after:top-[2px] after:size-4 after:rounded-full after:border after:border-zinc-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-[--tangerine] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none dark:bg-zinc-700 dark:border-zinc-600 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-600"></div>
+               <div className="h-5 w-9 rounded-full bg-zinc-200 after:absolute after:left-[2px] after:top-[2px] after:size-4 after:rounded-full after:border after:border-zinc-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-[var(--tangerine)] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none dark:bg-zinc-700 dark:border-zinc-600 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-600"></div>
              </div>
              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">Activar .normalized()</span>
            </label>
