@@ -1,0 +1,235 @@
+---
+pubDate: '2026-08-23T10:00:00Z'
+tags: ['docker', 'dockerfile']
+icon: docker
+draft: true
+new: true
+title: 'Docker #3: Tu Primera Imagen'
+description: Escribe un Dockerfile, entiende las capas y la cache, y construye por fin tu propia imagen reproducible con docker build.
+series: docker-basics
+seriesTitle: Docker desde Cero
+seriesDescription: 'Aprende Docker desde cero total: contenedores, imágenes, volúmenes y Compose, verificando cada hito.'
+lang: es
+---
+
+import CodeTabs from '../../../../components/mdx/CodeTabs.astro'
+import Callout from '../../../../components/mdx/Callout.astro'
+
+Hasta ahora has sido _consumidor_ de imágenes: `nginx`, `mysql`, `hello-world`. En este capítulo te conviertes en **fabricante**. Vamos a escribir el plano de una imagen propia (un **Dockerfile**), construirla con `docker build` y servir con ella tu sitio web.
+
+## ¿Qué es un Dockerfile?
+
+Un `Dockerfile` es un **archivo de texto con las instrucciones para construir una imagen**, línea a línea. Cada instrucción genera una **capa** nueva de la imagen. Cuando Docker construye la imagen ejecuta esas instrucciones en orden sobre una base.
+
+Recuerda la frase de `hello-world`: _"This image was built by running a sequence of commands"_. El Dockerfile es, literalmente, esa secuencia.
+
+Nuestro proyecto para este capítulo. Crea una carpeta `mi-sitio` (la misma de la Parte 2 o una nueva) con dos archivos:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Estructura',
+			code: `mi-sitio/
+├── index.html
+└── Dockerfile`,
+			lang: 'text',
+		},
+	]}
+/>
+
+Primero el contenido que vamos a servir:
+
+<CodeTabs
+	items={[
+		{
+			label: 'index.html',
+			code: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi primera imagen</title>
+</head>
+<body>
+  <h1>🐳 Imagen propia</h1>
+  <p>Este sitio se construyó con un Dockerfile.</p>
+</body>
+</html>`,
+			lang: 'html',
+		},
+	]}
+/>
+
+Y ahora el plano:
+
+<CodeTabs items={[{
+		label: 'Dockerfile',
+		code: `# De qué imagen partimos
+FROM nginx:alpine
+
+# Copiamos nuestra página dentro de la imagen
+
+COPY ./index.html /usr/share/nginx/html/index.html
+
+# Información (no funcional) para quien lea la imagen
+
+EXPOSE 80`,
+lang: 'dockerfile'
+}]} />
+
+<Callout type="warning" title="Tres instrucciones, tres capas">
+	Cada `FROM`, `COPY`, `EXPOSE`, etc. crea una capa nueva en la imagen. Las capas **se cachean**: si
+	no cambias una instrucción, Docker reutiliza su resultado en builds posteriores. Por eso verás esa
+	línea `CACHED` en tus builds cuando repitas el proceso con alguna modificación pequeña.
+</Callout>
+
+Desglosemos cada línea, porque todo este capítulo es entender esto:
+
+- **`FROM nginx:alpine`** — La imagen base. Marcamos `alpine`, una variante ultraligera de Linux (pocos MB) pensada para contenedores. Sin `FROM` no hay imagen: es el esqueleto sobre el que construimos.
+- **`COPY ./index.html /usr/share/nginx/html/index.html`** — Copia un archivo de tu máquina (lado izquierdo, relativo a la carpeta de build) a la imagen (lado derecho). Aquí «copiar» es literal: el archivo **viaja dentro de la imagen** para siempre, no es un montaje (eso era un volumen).
+- **`EXPOSE 80`** — Es **documentación** para quien lea la imagen: "este servicio escucha en el 80". No publica nada (eso lo hace `-p` al _correr_). Sirve para que herramientas y personas sepan qué puerto esperar.
+
+<Callout type="tip" title="La diferencia que casi todo el mundo mezcla">
+	`COPY` mete archivos en la imagen (los esculpe en el molde). `-v` monta archivos de fuera en el
+	contenedor (los vemos en vivo pero NO van en la imagen). Con `COPY`, cambias un archivo local →
+	hay que **reconstruir** la imagen. Con `-v`, cambias el archivo local → el contenedor en marcha ya
+	lo ve.
+</Callout>
+
+## ¿Y si un archivo no debe entrar en la imagen?
+
+Cuando construyes, Docker manda todo el contenido de la carpeta a la "máquina de construir". Para no meter basura (notas, `.git`, binarios temporales) existe el **`.dockerignore`**, que funciona como `.gitignore`:
+
+<CodeTabs
+	items={[
+		{
+			label: '.dockerignore',
+			code: `notas.txt
+.git
+*.tmp`,
+			lang: 'text',
+		},
+	]}
+/>
+
+Este archivo está en la raíz de tu proyecto y le dice a Docker: _"de todo esto ni caso"_. Lo añades y no vuelves a pensar en él.
+
+## A construir: `docker build`
+
+Ya es hora. Construye la imagen. Es importante que estés en la carpeta del proyecto (donde están el Dockerfile y el index.html):
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal (en mi-sitio/)',
+			code: `docker build -t mi-web:1.0 .`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Desglose:
+
+- **`-t mi-web:1.0`** — El _tag_: nombre + versión. El `:1.0` es una etiqueta (como `latest`), no magia de semver.
+- **`.`** — El **contexto de build**: la carpeta que Docker usa como referencia para los `COPY`. El `.` significa "aqui donde estoy".
+
+Verás salir los pasos: `STEP 1/3`, `STEP 2/3`... Parecidos a "FROM nginx:alpine" descargando, "COPY" copiando. Al final: `Successfully built` y `Successfully tagged mi-web:1.0`.
+
+Mira el resultado:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker images`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+<Callout type="tip" title="Los pasos CACHED">
+	Vuelve a ejecutar `docker build -t mi-web:1.0 .` sin cambiar nada. Fíjate en que los pasos ahora
+	salen como `CACHED`: Docker detecta que las instrucciones no cambiaron y reutiliza las capas
+	anteriores. Es la razón de que los builds de proyectos grandes sean tan rápidos. Y es por esto
+	también que la convención es **poner abajo lo que cambia a menudo** (el código) y arriba lo que
+	casi nunca (las bases y dependencias).
+</Callout>
+
+## Y ahora, a hacer historia: corre tu imagen
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker run -d --name mi-imagen -p 8080:80 mi-web:1.0`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Abre **http://localhost:8080**. Es TU página, montada en TU imagen. No es Nginx a secas: es la imagen que dijiste, el molde que esculpiste.
+
+<Callout type="info" title="Las piezas encajan">
+	Ahora sí puedes explicar el flujo completo con propiedad: escribiste un `Dockerfile` → construiste
+	una imagen (`docker build`) → la corriste como contenedor (`docker run`). Y esa misma imagen, tal
+	cual, la podría subir un compañero a cualquier máquina con Docker y ver exactamente lo mismo que
+	tú. Ese es el pacto de Docker.
+</Callout>
+
+## Etiquetas, versiones y el registro
+
+El tag `:1.0` te permite tener varias versiones de tu imagen sin pisarte:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker tag mi-web:1.0 mi-web:latest`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+`docker tag` **no copia** la imagen (docker no duplica gigabytes); añade un alias más a la misma imagen. Ahora `mi-web:latest` y `mi-web:1.0` apuntan a lo mismo.
+
+¿Y dónde van las imágenes? Al registro. Si algún día quieres compartirlas (o subir a un registro privado o a Docker Hub), el flujo sería:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal (solo para compartir)',
+			code: `docker tag mi-web:1.0 tu-usuario/mi-web:1.0
+docker push tu-usuario/mi-web:1.0`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+No lo haremos en esta serie, pero ahora entiendes de dónde salen esas imágenes con nombres `usuario/repo:tag` que te encuentras en cualquier `compose` de la industria. Nada de magia: **nombre de usuario + nombre de proyecto + etiqueta**.
+
+<Callout type="tip" title="El superpoder del build reproducible">
+	El Dockerfile es tu garantía de reproducibilidad. En tres meses, si alguien te pregunta cómo se
+	construye tu servicio, la respuesta es una sola línea: `docker build -t mi-web:1.0 .`. Eso vale
+	más que cualquier README de diez páginas.
+</Callout>
+
+Limpia el experimento:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker rm -f mi-imagen`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+## Lo que has aprendido
+
+- **Dockerfile** = la receta de tu imagen real (no solo el concepto).
+- Cada instrucción crea una **capa**; las capas se **cachean** (orden: lo estable arriba, lo volátil abajo).
+- «**COPY**» mete archivos en la imagen; «**-v**» los monta en vivo. Nunca más los confundas.
+- **`docker build -t nombre:tag .`** construye; el `.` es el contexto.
+- **`docker tag`** pone apodos a las mismas imágenes; el registro explica los nombres `usuario/proyecto:tag`.
+
+En la **Parte 4** dejamos los `docker run` sueltos y montamos un stack completo de verdad con **Docker Compose**: tu imagen web + MySQL + una UI para la base de datos, todo coordinado.

@@ -1,0 +1,62 @@
+---
+pubDate: '2026-08-20T10:00:00Z'
+tags: ['docker', 'learning', 'series']
+icon: docker
+draft: true
+new: true
+title: 'Docker: Introducción'
+description: ¿Por qué Docker ya no es opcional? El problema de los entornos inconsistentes y qué vas a conseguir en esta serie.
+series: docker-basics
+seriesTitle: Docker desde Cero
+seriesDescription: 'Aprende Docker desde cero total: contenedores, imágenes, volúmenes y Compose, verificando cada hito.'
+lang: es
+---
+
+import Callout from '../../../../components/mdx/Callout.astro'
+
+## ¡Bienvenido! 🚀
+
+Seguro que te ha pasado. Te levantas un lunes, clonas el proyecto de la empresa, sigues el README al pie de la letra y... no arranca. Preguntas y te dicen: _"a mí me funciona"_. Y te preguntas: ¿en qué se diferencia mi portátil del suyo?
+
+Ese dolor tan universal es, exactamente, el problema que resuelve **Docker**. No es una herramienta más para engordar el CV: es la respuesta a una pregunta incómoda que todos hemos tenido que hacer alguna vez.
+
+## Qué es esta serie
+
+Esta serie es un **aprendizaje activo desde cero**. No voy a asumir que sabes nada de Docker, contenedores, imágenes o virtualización. Vamos a construirlo todo desde los fundamentos, explicando **por qué** funciona así antes de enseñarte **cómo** se usa.
+
+Cada capítulo termina con una **verificación**: algo real y visible que puedes comprobar con tus propios ojos (una web abierta, un log, unos datos que sobreviven a un reinicio). Mi forma de aprender es esta: si no lo he _visto_ funcionar, no lo he aprendido.
+
+<Callout type="info" title="El método de este devlog">
+	Vas a leer explicaciones profundas antes de cada bloque de código. Cuando algo se puede comprobar,
+	lo compruebas tú. Si algo falla en el camino (y fallará), ese momento de pelea con el error es
+	donde más se aprende. No lo esquives: es parte del curso.
+</Callout>
+
+## Lo que vas a conseguir
+
+Al terminar la serie serás capaz de:
+
+1. Explicar con propiedad qué es una **imagen**, qué es un **contenedor** y por qué no son lo mismo.
+2. Correr cualquier servicio con **`docker run`** sin copiar comandos sin entenderlos.
+3. Persistir datos con **volúmenes** de forma consciente (y no cuando te lo indique un foro).
+4. Escribir tu **primer Dockerfile** y construir tu propia imagen.
+5. Levantar un **stack completo** (web + base de datos + herramienta de administración) con **Docker Compose**.
+
+Y, de regalo, un detalle que te garantizo: cuando terminemos, mirarás los yaml de `docker-compose.yml` que hay por la industria y los entenderás en vez de copiarlos.
+
+## Requisitos
+
+Necesitas tener instalado **Docker Desktop** (en Windows o macOS) o el **Docker Engine** en Linux.
+
+<Callout type="warning" title="Ojo si estás en Windows">
+Docker Desktop en Windows funciona a través de **WSL2**. En la práctica no tienes que tocar nada de WSL2 para esta serie, pero si el instalador te lo pide, actívalo. Te esperan en la Parte 1 con la comprobación inicial:
+
+`docker --version`
+
+</Callout>
+
+## Y después de esto...
+
+Este devlog es también la **base** de la siguiente serie que tengo en mente: _Liferay + React_, donde usamos Docker para levantar una plataforma completa con su base de datos. Si esta serie te sienta bien, el siguiente nivel te va a encantar.
+
+Empezamos. 🐳

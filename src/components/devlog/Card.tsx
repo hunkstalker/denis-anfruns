@@ -11,6 +11,7 @@ import astroSvg from '@icons/tech/astro-logo.svg?raw'
 import javascriptSvg from '@icons/tech/javascript.svg?raw'
 import viteSvg from '@icons/tech/vite.svg?raw'
 import godotSvg from '@icons/tech/godot.svg?raw'
+import dockerSvg from '@icons/tech/docker.svg?raw'
 
 interface Props {
 	post: DevlogPost
@@ -32,6 +33,7 @@ const iconSvgs: Record<string, string> = {
 	vite: viteSvg,
 	godot: godotSvg,
 	'godot-basics': godotSvg,
+	docker: dockerSvg,
 }
 
 // Get decorative icons for a Devlog

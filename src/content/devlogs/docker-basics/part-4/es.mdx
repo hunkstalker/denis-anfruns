@@ -1,0 +1,243 @@
+---
+pubDate: '2026-08-24T10:00:00Z'
+tags: ['docker', 'compose']
+icon: docker
+draft: true
+new: true
+title: 'Docker #4: Compose y el Stack'
+description: Olvídate de cansarte con docker run gigantes. Define tu infraestructura completa en un YAML y levántala con Docker Compose.
+series: docker-basics
+seriesTitle: Docker desde Cero
+seriesDescription: 'Aprende Docker desde cero total: contenedores, imágenes, volúmenes y Compose, verificando cada hito.'
+lang: es
+---
+
+import CodeTabs from '../../../../components/mdx/CodeTabs.astro'
+import Callout from '../../../../components/mdx/Callout.astro'
+
+Hasta ahora hemos lanzado contenedores sueltos con `docker run`, y cada comando era cada vez más largo (puertos + volúmenes + variables + nombre + ...). En este capítulo damos el salto definitivo: definimos **toda la infraestructura en un archivo** y un solo comando la levanta.
+
+Vamos a montar un stack de tres piezas:
+
+- **`web`**: tu imagen de la Parte 3 (`mi-web:1.0`), expuesta en el puerto 8080.
+- **`db`**: MySQL 8.4 con su volumen y su variable de entorno, sin exponer puertos al host.
+- **`adminer`**: una interfaz web para gestionar la base de datos, conectada a `db`.
+
+El resultado final lo verás con tus ojos: tu web en `localhost:8080` y, en `localhost:8081`, una UI desde la que crearás una tabla y meterás datos en MySQL. Todo coordinado, todo desde un archivo.
+
+## ¿Qué es Docker Compose y por qué te cambia la vida?
+
+**Docker Compose** es la herramienta oficial para **definir y ejecutar aplicaciones multicontenedor**. En vez de memorizar cinco `docker run`, escribes un solo archivo `compose.yaml` donde declaras cada servicio, y ejecutas `docker compose up`.
+
+El flujo mental cambia por completo:
+
+<CodeTabs items={[
+	{
+		label: 'Sin Compose (lo que te cansa)',
+		code: `# tres comandos largos, y hay que acordarse de todos
+docker run -d --name web -p 8080:80 mi-web:1.0
+docker run -d --name db -e MYSQL_ROOT_PASSWORD=root -v db_data:/var/lib/mysql mysql:8.4
+docker run -d --name adminer -p 8081:8080 adminer`,
+		lang: 'bash'
+	},
+	{
+		label: 'Con Compose (declarativo)',
+		code: `# un archivo compose.yaml describe TODO
+# y un solo comando levanta todo:
+
+docker compose up -d`,
+lang: 'bash'
+}
+]} />
+
+En la primera columna, el _cómo_ (cada comando); en la segunda, el _qué_ (el estado deseado). Y como es un archivo, se versiona en git: tu infraestructura entra en el control de versiones igual que tu código.
+
+<Callout type="warning" title="Un detalle de terminología que confunde">
+	`docker compose` (con espacio) es el plugin moderno. El antiguo `docker-compose` (con guion, un
+	binario separado) está obsoleto. Si ves tutoriales viejos con `docker-compose up`, actualiza
+	mentalmente: hoy es `docker compose up`.
+</Callout>
+
+## El archivo `compose.yaml`
+
+Crea en la carpeta de tu proyecto (junto a `mi-sitio/` de la Parte 3) un archivo llamado `compose.yaml`:
+
+<CodeTabs items={[{
+		label: 'compose.yaml',
+		code: `services:
+  web:
+    image: mi-web:1.0
+    ports:
+      - "8080:80"
+
+db:
+image: mysql:8.4
+environment:
+MYSQL_ROOT_PASSWORD: root
+MYSQL_DATABASE: pruebas
+volumes: - db_data:/var/lib/mysql
+healthcheck:
+test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+interval: 5s
+timeout: 5s
+retries: 10
+start_period: 30s
+
+adminer:
+image: adminer
+ports: - "8081:8080"
+depends_on:
+db:
+condition: service_healthy
+
+volumes:
+db_data:
+`,
+lang: 'yaml'
+}]} />
+
+Antes de ejecutar nada, vamos a desgranar el archivo, porque es el tipo de archivo que vas a leer toda tu carrera:
+
+**`services:`** es la sección principal: lista, cada una, una pieza del stack. Observa que NO hay `container_name` aquí: Compose nombra contenedores el mismo servicio (las «v3» de la industria se llaman igual).
+
+**`web:`** usa tu imagen de la Parte 3 y publica el puerto `8080:80`, igual que hacía `docker run -p`. Nada nuevo.
+
+**`db:`** usa la imagen de MySQL. En `environment` declaramos las variables de entorno que ya conocemos (`-e` en formato declarativo): la contraseña de root y la base de datos `pruebas` que se creará sola al arrancar. El volumen es un **named volume** (`db_data:`) declarado en la sección final `volumes:`.
+
+**`healthcheck:`** es la novedad de verdad. Le decimos a Compose: _"esta app no está lista hasta que `mysqladmin ping` responda"_. Los `interval`, `timeout`, `retries`, `start_period` definen con qué frecuencia preguntar, tras cuánto dar por muerto, y cuánto aguantar el arranque de MySQL (que es lento la primera vez).
+
+Fíjate en el doble `$$` de `-p$$MYSQL_ROOT_PASSWORD`: no es un error tipográfico. Se lo decimos a Compose para que **no intente sustituir la variable él** (desde tu terminal o un futuro `.env`) y deje que la resuelva el shell dentro del contenedor, donde `MYSQL_ROOT_PASSWORD` sí es una variable de entorno real.
+
+<Callout type="info" title="Por qué el healthcheck importa más de lo que parece">
+	`depends_on` sin más solo espera a que el contenedor de la BD esté *arrancado*, no *listo*. Y
+	MySQL tarda segundos en aceptar conexiones tras arrancar. Sin `condition: service_healthy`,
+	`adminer` intentaría conectar antes de tiempo y fallaría intermitentemente. El healthcheck es la
+	diferencia entre "a veces funciona" y "funciona siempre".
+</Callout>
+
+**`adminer:`** expone la UI en `8081:8080` y, gracias a `depends_on` con `condition: service_healthy`, **no se levanta hasta que la BD esté sana**.
+
+## El momento de la verdad: `docker compose up`
+
+Ejecuta desde la carpeta donde está el `compose.yaml`:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal (en la carpeta del compose)',
+			code: `docker compose up -d`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+La primera vez bajará las imágenes y puede tardar. La `-d` ya la conoces: despegado, en segundo plano. Ahora comprobamos el estado:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker compose ps`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Verás los tres contenedores con su estado (`running`) y sus puertos. **Comprueba tu web**: abre http://localhost:8080 → sigue tu imagen de la Parte 3.
+
+Ahora la conexión estrella: abre **http://localhost:8081** (Adminer). Te pedirá credenciales. La clave de todo: **el servidor de la base de datos no es `localhost`, es `db`**.
+
+<Callout type="info" title="Cómo es que `db` funciona como dirección">
+	Los servicios del mismo `compose.yaml` comparten una **red privada** automática. Dentro de esa
+	red, cada servicio tiene un nombre DNS interno: `db`, `web`, `adminer`. Por eso, desde `adminer`,
+	apuntar a `db` es apuntar al contenedor de MySQL. «localhost» no valdría, porque sería el propio
+	contenedor de adminer. En el gran invento de Docker todo es nombres, no IPs frágiles.
+</Callout>
+
+En Adminer:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Formulario de Adminer',
+			code: `Sistema:    MySQL
+Servidor:   db
+Usuario:    root
+Contraseña: root
+Base datos: pruebas`,
+			lang: 'text',
+		},
+	]}
+/>
+
+Entra. Verás la base de datos `pruebas` (la que crea MySQL por su variable `MYSQL_DATABASE`) vacía. No te vayas todavía: vamos a dejar **datos reales** para la prueba de la Parte 5.
+
+Crea una tabla. En el selector izquierdo elige `pruebas`, y con la pestaña «Crear tabla» define una simple:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Definir tabla',
+			code: `CREATE TABLE mensajes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  texto VARCHAR(100) NOT NULL
+);`,
+			lang: 'sql',
+		},
+	]}
+/>
+
+Y añade una fila con la pestaña «Insertar» (o con la pestaña `SQL`):
+
+<CodeTabs
+	items={[
+		{
+			label: 'SQL en Adminer',
+			code: `INSERT INTO mensajes (texto) VALUES ('los datos sobreviven');`,
+			lang: 'sql',
+		},
+	]}
+/>
+
+<Callout type="tip" title="No cierres adminer con lástima">
+	Guarda este momento: esa fila en `mensajes` es el testigo que vamos a rescatar en la Parte 5 tras
+	apagar y encender todo el stack. Si sobrevive, has entendido el 80% de Docker.
+</Callout>
+
+## Gobernando el stack
+
+Unos cuantos comandos que necesitarás a diario:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker compose ps        # estado (como docker ps)
+docker compose logs -f web   # logs de UN servicio, en vivo
+docker compose restart web   # reinicia un servicio
+docker compose down          # para y ELIMINA los contenedores
+docker compose down -v       # ... y además borra los volúmenes`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+<Callout type="warning" title="El -v mortal de down -v">
+	`docker compose down` NO borra volúmenes (tus datos sobreviven). Pero `docker compose down -v` SÍ
+	borra los volúmenes declarados. Si alguna vez haces `down -v` en un entorno real y te sorprendes
+	de que la BD rebotó a cero... ya sabes por qué. Instinto: tócalo con mucho respeto.
+</Callout>
+
+Fíjate también en que `docker compose` y `docker` son **dos mundos separados**: `docker ps` no ve el etiquetado por proyecto que crea Compose, pero `docker compose ps` sí. Cuando algo "se duplique", respira: están mirando catálogos distintos.
+
+Deja el stack levantado con sus datos. En la Parte 5 apagamos todo, lo volvemos a encender y rescatamos la fila de `mensajes`.
+
+## Lo que has aprendido
+
+- **Compose** = definir servicios en YAML y levantar el stack con `docker compose up`.
+- Los servicios comparten una **red interna** y se llaman por **nombre** (`db`, `web`...).
+- `environment:` es `-e` en declarativo; `volumes:` declara named volumes.
+- **Healthchecks + `depends_on: condition: service_healthy`** = orden real de arranque.
+- `compose ps/logs/restart/down` gobiernan el stack; `down -v` borra datos (¡cuidado!).
+
+En la **Parte 5** cerramos la serie: buenas prácticas (`.env`, reinicio automático, limpieza) y la prueba final de persistencia con la fila que guardamos.

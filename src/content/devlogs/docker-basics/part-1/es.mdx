@@ -1,0 +1,304 @@
+---
+pubDate: '2026-08-21T10:00:00Z'
+tags: ['docker', 'basics']
+icon: docker
+draft: true
+new: true
+title: 'Docker #1: Contenedores e Imágenes'
+description: Del caos de los entornos al contenedor aislado. Virtualización, imágenes, puertos y el ciclo de vida de un contenedor real.
+series: docker-basics
+seriesTitle: Docker desde Cero
+seriesDescription: 'Aprende Docker desde cero total: contenedores, imágenes, volúmenes y Compose, verificando cada hito.'
+lang: es
+---
+
+import CodeTabs from '../../../../components/mdx/CodeTabs.astro'
+import Callout from '../../../../components/mdx/Callout.astro'
+
+En este primer capítulo vamos a hacer lo más importante de la serie: **construir el modelo mental** de qué es un contenedor. Y como soy de los que se aburren solo con teoría, comprobaremos cada concepto corriendo un contenedor de verdad.
+
+## El problema que vino a resolver Docker
+
+Imagina que trabajas con Node 20, tu compañera con Node 18, y el servidor de producción con Node 22. El mismo código, tres versiones, tres comportamientos. Ese desajuste es tan común que tiene nombre propio: _"works on my machine"_ (funciona en mi máquina).
+
+La solución de Docker es elegante. En vez de instalar versiones y dependencias directamente en tu sistema (donde se pelean entre sí), **cada aplicación vive dentro de su propio entorno aislado y reproducible**, con las versiones exactas que necesita.
+
+Ese entorno aislado se llama **contenedor**.
+
+<Callout type="tip" title="Analogía que ayuda">
+	Piensa en un contenedor de transporte real: la caja metálica de un barco. Dentro puede ir lo que
+	sea (zapatillas, fruta, coches) y viaja igual por el mundo sin importar el puerto. Los
+	contenedores de software son eso: cajas estandarizadas que llevan tu app **y todo lo que necesita
+	para funcionar**, y se ejecutan igual en el portátil de tu compañera, en tu máquina o en el
+	servidor.
+</Callout>
+
+## ¿Máquina virtual o contenedor?
+
+La forma "clásica" de aislar entornos era la **máquina virtual**: un sistema operativo completo (invitado) corriendo sobre otro (anfitrión), con su propia memoria, discos y procesos. Es potente, pero cara: cada VM arrastra un SO entero que consume recursos.
+
+Un **contenedor** es mucho más ligero porque **no incluye un sistema operativo completo**. Comparte el _kernel_ (el núcleo) del sistema anfitrión, pero aísla los procesos, el sistema de archivos y los recursos mediante funcionalidades del propio kernel.
+
+<CodeTabs
+	items={[
+		{
+			label: 'Máquina virtual',
+			code: `App        |  App
+Librerías  |  Librerías
+SO Guest   |  SO Guest      ← SO completo por VM (pesado)
+───────────|───────────
+Hypervisor (virtualiza hardware)
+SO Anfitrión + Hardware
+`,
+			lang: 'text',
+		},
+		{
+			label: 'Contenedor',
+			code: `App         | App
+Librerías   | Librerías     ← solo lo necesario
+────────────|────────────
+Contenedor  | Contenedor    (aisla proceso + filesystem + red)
+────────────|────────────
+Kernel del SO anfitrión (compartido, ligero)
+`,
+			lang: 'text',
+		},
+	]}
+/>
+
+Mira el contraste: la VM necesita _todo un sistema operativo_ por cada entorno. El contenedor comparte el núcleo y solo lleva la app con sus librerías. Por eso un contenedor arranca en **segundos** y no en minutos, y por eso puedes tener decenas en la misma máquina.
+
+## La pieza clave: imagen vs contenedor
+
+Aquí está la distinción que mejor te va a pagar entender:
+
+- Una **imagen** es una **plantilla inmutable** con todo lo necesario (código, librerías, config). Es un archivo de solo lectura. No "se ejecuta": es el molde.
+- Un **contenedor** es una **instancia en ejecución** creada a partir de esa imagen. Ahí si se ejecuta el código, se escribe en su propio sistema de archivos, se conecta a la red.
+
+La relación es la misma que entre una **receta de cocina** (imagen) y **la tortilla que cocinas** (contenedor). Puedes hacer miles de tortillas con la misma receta; si una tortilla se quema, la receta no cambia.
+
+A nivel técnico, cuando Docker arranca un contenedor crea una **capa de escritura** encima de las capas de solo lectura de la imagen. No "copia" la imagen: la usa como base y registra encima solo lo que cambia. Ese mecanismo se llama **Copy-on-Write** y es la clave de que arrancar contenedores sea tan barato.
+
+## Vamos a ello: tu primer contenedor
+
+Verifica primero que Docker está listo:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker --version`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Deberías ver algo como `Docker version 27.x.x`. Ahora el clásico de bienvenida, que además nos sirve para explicar el flujo de una imagen:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker run hello-world`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+¿Qué acaba de pasar?
+
+1. Docker buscó la imagen `hello-world` en tu **registro local** (tu disco) y no la encontró.
+2. Fue a una **red pública** llamada Docker Hub (el "catálogo" de imágenes) y la descargó.
+3. Con ella creó un contenedor, lo ejecutó, imprimió su mensaje... y el contenedor terminó porque ya no tenía nada que hacer.
+
+Fíjate en la frase importante que verás en la salida: _"This image was built by running a sequence of commands"_. Ya lo intuyes: **una imagen se construye como una secuencia de pasos**. Lo haremos con nuestras propias manos en la Parte 3.
+
+<Callout type="tip" title="Necesitas saber esto de Docker Hub">
+	Docker Hub es el registro público de imágenes (como npm o Maven, pero de imágenes). Cualquiera
+	puede publicar imágenes: la oficial de una herramienta, la de un proyecto, o la de un random.
+	Regla de oro: **prefiere siempre las imágenes marcadas como *official*** (`nginx` no
+	`usuario-aleatorio/nginx`). Menos sustos.
+</Callout>
+
+## Corramos algo que se vea de verdad: Nginx
+
+`hello-world` no deja nada visible. Vamos a correr **Nginx** (un servidor web) y abrirlo en el navegador. Este es el momento _"ah, entonces esto es Docker"_.
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker run --name mi-web -p 8080:80 nginx`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+El comando se pega en el terminal y parece que "no hace nada" (deja de devolverte el prompt). Cierra lanzandolo en segundo plano: pulsa `Ctrl + C` para pararlo. La imagen de Nginx se descargó y el contenedor se quedó ejecutándola "en primer plano", pegándose a tu terminal.
+
+Abre ahora **http://localhost:8080** en tu navegador. Si ves la página de bienvenida de Nginx, acabas de correr tu primer servicio web en un contenedor. 🎉
+
+Vamos a desglosar el comando, porque cada palabra importa:
+
+<CodeTabs
+	status="error"
+	items={[
+		{
+			label: 'detalle',
+			code: `docker run          # crea y lanza un contenedor
+--name mi-web     # le da nombre propio (si no, genera uno aleatorio)
+-p 8080:80        # PUBLICACIÓN DE PUERTOS (host:contenedor)
+nginx             # la imagen de la que partimos`,
+			lang: 'text',
+		},
+	]}
+/>
+
+### Puerto `8080:80`, ¿qué significa eso?
+
+Dentro del contenedor, Nginx escucha en el puerto **80** (su puerto por defecto). Pero el contenedor es una burbuja aislada: el puerto 80 de dentro no es visible desde fuera a menos que lo "abramos". La opción `-p host:contenedor` enlaza **el puerto 8080 de tu máquina** con **el puerto 80 del contenedor**. Por eso entras por `localhost:8080` y no por `localhost:80`.
+
+<Callout type="warning" title="Trampa clásica: '¿y por qué no abre en 8080? no'">
+	Si cambias solo `-p 8081:80`, entrarás por `localhost:8081`. El puerto de la derecha nunca se toca
+	(es interno del contenedor). Confundir el orden `host:contenedor` es el error más repetido del
+	mundo Docker. Si ves "connection refused", mira primero si invertiste los puertos.
+</Callout>
+
+## El ciclo de vida del contenedor
+
+Ahora vamos a jugar con el ciclo de vida. Primero lánzalo en **segundo plano** para que la terminal no se bloquee:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker run -d --name mi-web -p 8080:80 nginx`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+La `-d` (de _detached_) lanza el contenedor despegado de tu terminal y te devuelve el prompt al instante. Verás una línea: el **ID** del contenedor.
+
+¿Qué hay corriendo ahora mismo?
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker ps`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+`docker ps` (`ps` como en los procesos de Unix) lista los contenedores **corriendo**. Verás el nombre que pusimos, la imagen, los puertos publicados y el ID. Es una tabla con toda la vida de tu contenedor.
+
+Los logs se ven con `docker logs`:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker logs mi-web`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Verás el log de arranque de Nginx. Puedes seguirlo en vivo añadiendo `-f` (como `tail -f`): `docker logs -f mi-web`.
+
+Ahora la parte más "miedo" del principiante: eliminarlo. Antes, dos operaciones de pausa/arranque:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker stop mi-web   # lo para (sigue existiendo)
+docker start mi-web  # lo vuelve a arrancar
+docker ps            # sigue sin aparecer si está parado
+docker ps -a         # aquí aparecen también los parados`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+`docker ps` solo muestra contenedores en marcha; para verlo todo (incluidos los parados) usa `docker ps -a`. Y ahora sí, el borrado:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker rm mi-web`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+¿Ves qué fácil? Lo hemos eliminado sin "miedo" porque un contenedor es **desechable por diseño**. Es una instancia con estado efímero: puedes tirarlo y crear otro idéntico desde la misma imagen en un segundo.
+
+<Callout type="warning" title="¡Solo el contenedor!">
+	Eliminar contenedores **no** borra la imagen `nginx` (la plantilla sigue descargada). El
+	contenedor y la imagen son cosas distintas. Si algún dato se perdiera al borrar un contenedor,
+	sería porque guardamos datos *dentro del contenedor*... y eso lo arreglamos en la **Parte 2** con
+	los volúmenes. Agárrate bien a esa idea.
+</Callout>
+
+<Callout type="tip" title="--rm: el contenedor de usar y tirar">
+Para contenedores de test (que no te importa conservar) existe `--rm`. Arranca, ejecuta, y cuando se detiene se autodestruye sin dejar rastro:
+
+`docker run --rm -p 8080:80 nginx`
+
+</Callout>
+
+## Entrar dentro del contenedor: `exec`
+
+Esto es lo que les encanta a los DevOps. Vamos a **entrar en el contenedor** y ver qué pasó dentro. Primero arráncalo de nuevo:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker run -d --name mi-web -p 8080:80 nginx
+docker exec -it mi-web bash`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+`exec` ejecuta un comando **dentro** de un contenedor en marcha. Aquí abrimos un `bash` interactivo (`-it` = interactivo + terminal). Te habrás dado cuenta de que el prompt ha cambiado: ya no eres de tu máquina, estás _dentro_ del contenedor.
+
+<Callout type="tip" title="Chuleta: puertos y entrega">
+	Recuerda la regla de oro: en `-p HOST:CONTENEDOR` el lado izquierdo es el tuyo (el que escribes en
+	el navegador) y el derecho es interno del contenedor. Si lo inviertes, "connection refused"
+	garantizado.
+</Callout>
+
+<CodeTabs
+	items={[
+		{
+			label: 'Dentro del contenedor',
+			code: `ls /usr/share/nginx/html    # ahí vive Nginx
+cat /etc/os-release          # ¿qué SO es? un Linux mínimo
+exit                         # para salir`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Fíjate en dos cosas:
+
+1. El sistema de archivos del contenedor **no es el tuyo**: tiene sus propias carpetas, sus propios binarios. El aislamiento es tan bueno que ni siquiera se ve el resto del sistema.
+2. Es **un Linux mínimo**, no tu Windows ni tu macOS. Cuando avancemos verás que escogemos qué base usar (alpine, debian...) en función de lo que necesitemos.
+
+Si te aburres de contenedores fantasma por ahí, límpialos cuando quieras con `docker system prune`. No hagas eso ahora: la Parte 2 los necesitará.
+
+## Lo que has aprendido
+
+- **Contenedor ≠ máquina virtual** (y es por el kernel compartido).
+- **Imagen = plantilla inmutable**; **contenedor = instancia en ejecución** con una capa de escritura encima.
+- `docker run -p host:contenedor` publica puertos; los contenedores no abren nada por sí solos.
+- Los contenedores son **efímeros y desechables**: `docker ps`, `ps -a`, `logs`, `stop`, `start`, `rm`, `exec`.
+- Los datos guardados _solo_ dentro del contenedor **se pierden al borrarlo**. Eso es exactamente lo que vamos a resolver ahora.
+
+En la **Parte 2** montaremos carpetas y volúmenes para que los datos ya no dependan del contenedor. Ahí el aprendiz deja de correr contenedores a lo tonto y empieza a _razonar_ dónde viven los datos.

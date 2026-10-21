@@ -1,0 +1,326 @@
+---
+pubDate: '2026-08-22T10:00:00Z'
+tags: ['docker', 'volumes']
+icon: docker
+draft: true
+new: true
+title: 'Docker #2: Persistencia con Volúmenes'
+description: El filesystem del contenedor es una pizarra que se borra. Aprende por qué existen los volúmenes y cuándo usar bind mounts o named volumes.
+series: docker-basics
+seriesTitle: Docker desde Cero
+seriesDescription: 'Aprende Docker desde cero total: contenedores, imágenes, volúmenes y Compose, verificando cada hito.'
+lang: es
+---
+
+import CodeTabs from '../../../../components/mdx/CodeTabs.astro'
+import Callout from '../../../../components/mdx/Callout.astro'
+
+En la Parte 1 te dejé una idea rondando: _"los datos que viven dentro del contenedor mueren con él"_. En este capítulo vamos a romper esa limitación de una vez por todas y, de paso, entender el concepto más malentendido de Docker: el sistema de archivos del contenedor.
+
+## La pizarra que se borra
+
+Arranca un contenedor de Nginx, entra por `exec` y deja tu huella:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker run -d --name test -p 8080:80 nginx
+docker exec -it test bash`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Dentro del contenedor, escribe un archivo de marca:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Dentro del contenedor',
+			code: `echo "yo estuve aqui" > /marca.txt
+cat /marca.txt
+exit`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Ahora elimina el contenedor y crea otro con la mismísima imagen:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker rm -f test
+docker run -d --name test2 -p 8080:80 nginx
+docker exec -it test2 bash`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Y busca tu marca:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Dentro del contenedor',
+			code: `cat /marca.txt        # error: No such file or directory`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Ahí lo tienes: **nada de lo que escribiste dentro sobrevive**. El contenedor `test2` se creó "de cero" desde la imagen, que como sabes es inmutable. Todo lo que escribes durante la vida de un contenedor vive en su **capa de escritura**, y esa capa se tira a la basura cuando el contenedor desaparece.
+
+<Callout type="info" title="Esto no es un bug, es el diseño">
+	Que ese filesystem sea efímero es *bueno*: garantiza que cada contenedor arranque exactamente como
+	estaba planeado, sin basura acumulada. Si una imagen quedara "contaminada" por un contenedor,
+	perderíamos la inmutabilidad que hace Docker predecible. El problema no es el diseño: es dónde
+	pusimos los datos que queríamos conservar.
+</Callout>
+
+La solución es **sacar los datos fuera del contenedor** mediante montajes: dejas que una parte del sistema de archivos del contenedor esté respaldada físicamente por algo que está fuera. Esos montajes se llaman **volúmenes**.
+
+## Los dos tipos de montaje
+
+Docker tiene dos formas de montar datos externos dentro de un contenedor:
+
+| Tipo             | Quién gestiona la ubicación                                                | Cuándo usarlo                                                                       |
+| ---------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Bind mount**   | Tú. Apuntas a una carpeta de tu máquina (`C:\mis-datos`, `/home/yo/data`). | Compartir código/config durante desarrollo; editar desde tu editor y verlo en vivo. |
+| **Named volume** | Docker. Él guarda los datos en una ubicación interna gestionada por él.    | Datos de aplicaciones (bases de datos, caches) donde no tocas los archivos a mano.  |
+
+La diferencia esencial es **quién elige dónde viven los archivos en tu máquina**: un bind mount es un enlace a una ruta real tuya; un named volume es una "caja" que Docker gestiona por ti y a la que solo accedes con comandos de Docker.
+
+## Bind mount: tu carpeta de desarrollo
+
+Vamos al caso que usarás cada día. Crea una carpeta de proyecto con un `index.html` a tu gusto:
+
+<CodeTabs
+	items={[
+		{
+			label: 'HTML: index.html',
+			code: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi sitio</title>
+</head>
+<body>
+  <h1>¡Hola desde Docker!</h1>
+  <p>Este archivo vive en MI máquina, no en el contenedor.</p>
+</body>
+</html>`,
+			lang: 'html',
+		},
+	]}
+/>
+
+Ahora arranca Nginx **montando esa carpeta** como contenido web:
+
+<CodeTabs
+	items={[
+		{
+			label: 'PowerShell (Windows)',
+			code: `docker run -d --name mi-web -p 8080:80 -v $PWD/mi-sitio:/usr/share/nginx/html nginx`,
+			lang: 'bash',
+		},
+		{
+			label: 'Bash (Linux/macOS)',
+			code: `docker run -d --name mi-web -p 8080:80 -v $(pwd)/mi-sitio:/usr/share/nginx/html nginx`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+<Callout type="warning" title="PowerShell y $PWD">
+	En Windows con PowerShell usamos `$PWD` (la ruta actual). En Linux/macOS es `$(pwd)` (ejecuta el
+	comando `pwd` dentro de la interpolación). No copies el de la otra terminal: cada shell tiene su
+	sintaxis.
+</Callout>
+
+Desglosemos el trozo nuevo:
+
+`-v $PWD/mi-sitio:/usr/share/nginx/html`
+
+- Izquierda de los dos puntos: la **ruta de tu máquina** (host). Aquí es la carpeta `mi-sitio` dentro del directorio actual.
+- Derecha: la **ruta dentro del contenedor**. Montamos sobre `/usr/share/nginx/html`, que es donde Nginx sirve archivos.
+
+Abre **http://localhost:8080** y verás tu `index.html`. Ahora viene la prueba que lo confirma todo: **edita el archivo desde tu máquina** y recarga el navegador.
+
+<CodeTabs
+	items={[
+		{
+			label: 'HTML: cambia el H1',
+			code: `<h1>¡Sigo vivo, y lo edité desde fuera!</h1>`,
+			lang: 'html',
+		},
+	]}
+/>
+
+Recarga. ¿Se actualizó? Por supuesto: el archivo que sirve Nginx es literalmente el archivo de tu disco. El bind mount es una **ventana**: lo que escribas en tu máquina se ve dentro, y lo que escriba el contenedor en esa zona se ve fuera.
+
+<Callout type="tip" title="Un detalle que ya estás usando sin saberlo">
+	Este patrón (montar tu código/HTML mientras guardas las herramientas en la imagen) es el mismo que
+	usan los entornos de desarrollo modernos: el contenedor provee el runtime, y tu carpeta aporta el
+	código, caliente, editable en vivo.
+</Callout>
+
+## Named volume: Los datos que Docker custodia
+
+Ahora el caso de las bases de datos o datos de aplicación: no quieres andar tocando archivos, solo quieres que **no se pierdan**. Usamos un _named volume_.
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker volume create mis-datos`,
+			lang: 'bash',
+		},
+		{
+			label: 'Terminal',
+			code: `docker run -d --name con-volumen -v mis-datos:/datos nginx`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Atención a la diferencia sutil: `-v mis-datos:/datos` **sin ruta**. Es un nombre, no una ruta. Docker crea (o reutiliza) un volumen llamado `mis-datos` y lo monta en `/datos` del contenedor.
+
+Escribe algo dentro del volumen:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker exec con-volumen sh -c "echo hola-docker > /datos/nota.txt"
+docker rm -f con-volumen`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Hemos escrito en el volumen y luego hemos **borrado el contenedor**. ¿Se habrá ido todo con él? Comprobar el estado de los volúmenes:
+
+<CodeTabs items={[{
+		label: 'Terminal',
+		code: `docker volume ls`,
+		lang: 'bash'
+}],
+[{
+		label: 'Terminal',
+		code: `docker volume inspect mis-datos`,
+		lang: 'bash'
+}]} />
+
+El volumen sigue ahí. Y lo mejor: si ahora creamos **otro** contenedor que monte `mis-datos`, encontrará la `nota.txt`.
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker run -d --name con-volumen-2 -v mis-datos:/datos nginx
+docker exec con-volumen-2 cat /datos/nota.txt   # → "hola-docker"`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Ahí tienes la persistencia de verdad: **los datos viven en el volumen, no en el contenedor**. Puedes tirar contenedores a placer (en Docker Desktop, además, los volúmenes sobreviven incluso entre actualizaciones de Docker).
+
+<Callout type="warning" title="¿Dónde está físicamente `mis-datos`?">
+	No lo busques en tu disco: vive en un área interna que gestiona Docker (`docker volume inspect
+	mis-datos` te muestra el *Mountpoint* en la máquina virtual de Docker). Los named volumes están
+	pensados para **no** tocarlos a mano. Si quieres editar archivos con tu editor, necesitas un bind
+	mount; si solo quieres que no se borre, un named volume.
+</Callout>
+
+## Datos de verdad: una mini base de datos
+
+Para que se grabe a fuego, montemos una base de datos real. Server SQLite... no, vayamos a algo que usarás en el siguiente devlog: **MySQL**.
+
+<CodeTabs
+	items={[
+		{
+			label: 'Con volumen (los datos sobreviven)',
+			code: `docker run -d --name mi-mysql -p 3306:3306 ^
+       -v datos-mysql:/var/lib/mysql ^
+       -e MYSQL_ROOT_PASSWORD=root mysql:8.4`,
+			lang: 'bash',
+		},
+		{
+			label: 'Bash (Linux/macOS)',
+			code: `docker run -d --name mi-mysql -p 3306:3306 \\
+       -v datos-mysql:/var/lib/mysql \\
+       -e MYSQL_ROOT_PASSWORD=root mysql:8.4`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Tres cosas nuevas (ninguna es magia):
+
+1. **`-p 3306:3306`**: exponemos MySQL al host (aunque la conexión de verdad la haremos entre contenedores en la Parte 4).
+2. **`-v datos-mysql:/var/lib/mysql`**: los datos de MySQL se guardan en `datos-mysql`, **no** dentro del contenedor.
+3. **`-e`**: variables de entorno. MySQL lee ahí su contraseña de root. Es el mecanismo por el que pasa configuración a un contenedor sin tocar archivos.
+
+Miras los logs para saber cuándo está listo:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker logs -f mi-mysql`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Verás como `[System] [MY-010116] ... ready for connections` y salimos (`Ctrl + C`). Ahora la prueba del algodón con un volumen: **destruye el contenedor y vuelve a crearlo desde cero**:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker rm -f mi-mysql
+docker run -d --name mi-mysql-2 -p 3306:3306 -v datos-mysql:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=root mysql:8.4`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Cuando arranque `mi-mysql-2`, fíjate en los logs: MySQL no se ha "inicializado" como la primera vez (le faltan los `Initializing database`), porque **ya había datos**: los encontró en el volumen. Ese es el comportamiento que te salvará el pellejo en cualquier entorno real: _el contenedor es carne de cañón, el volumen es el tesoro_.
+
+<Callout type="tip" title="El flujo mental que me llevo a todas partes">
+1. **Imagen**: qué software contiene (inmutable).
+2. **Contenedor**: el proceso en marcha (desechable).
+3. **Volumen**: los datos que importan (independiente).
+
+Cuando alguien te diga _"no pierdas los datos"_, lo que te está diciendo es: _"mételos en un volumen"_.
+
+</Callout>
+
+Limpia el experimento cuando quieras (los volúmenes los dejamos para la Parte 4):
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker rm -f mi-web con-volumen-2 con-volumen test2 mi-mysql-2
+docker volume rm datos-mysql mis-datos 2>/dev/null`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+## Lo que has aprendido
+
+- El **filesystem del contenedor es efímero**: todo lo escrito sin volumen muere con él (y eso es un diseño, no un error).
+- **Bind mount** (`-v /ruta/host:/ruta/contenedor`): tú eliges dónde viven los archivos. Ideal para desarrollo en vivo.
+- **Named volume** (`-v nombre:/ruta/contenedor`): Docker los custodia. Ideal para datos de aplicaciones.
+- **`-e`**: cómo pasar configuración (y credenciales) al contenedor.
+- Curar la clave: contenedor desechable + volumen persistente = datos a salvo.
+
+En la **Parte 3** pasamos de usar imágenes ajenas a **construir la tuya propia** con un Dockerfile, y entenderás por fin qué es eso de las capas.

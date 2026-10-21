@@ -32,6 +32,8 @@ export const TAGS = [
 	'typescript',
 	'learning',
 	'series',
+	'docker',
+	'devops',
 ] as const
 
 export type Tag = (typeof TAGS)[number]

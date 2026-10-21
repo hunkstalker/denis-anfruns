@@ -25,7 +25,7 @@ const devlogs = defineCollection({
 		updatedDate: z.coerce.date().optional(),
 		tags: z.array(z.string()).default([]).optional(),
 		lang: z.enum(['es', 'en', 'ca']).default('es'),
-		icon: z.enum(['git', 'typescript', 'react', 'astro', 'javascript', 'css', 'powerapps', 'vite']).optional(),
+		icon: z.enum(['git', 'typescript', 'react', 'astro', 'javascript', 'css', 'powerapps', 'vite', 'docker']).optional(),
 		new: z.boolean().default(false),
 		end: z.boolean().optional(),
 		draft: z.boolean().default(false),
@@ -49,7 +49,7 @@ schema: z.object({
 		new: z.boolean().default(false),
 		end: z.boolean().optional(),
 		draft: z.boolean().default(false),
-		icon: z.enum(['git', 'typescript', 'react', 'astro', 'javascript', 'css', 'powerapps', 'vite']).optional(),
+		icon: z.enum(['git', 'typescript', 'react', 'astro', 'javascript', 'css', 'powerapps', 'vite', 'docker']).optional(),
 	}),
 })
 

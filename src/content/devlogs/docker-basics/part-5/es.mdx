@@ -1,0 +1,249 @@
+---
+pubDate: '2026-08-25T10:00:00Z'
+tags: ['docker', 'best-practices']
+icon: docker
+draft: true
+new: true
+end: true
+title: 'Docker #5: Cierre y Buenas Prácticas'
+description: 'Secretos con .env, reinicio automático, limpieza de recursos y la prueba final: apagar todo el stack, encenderlo y rescatar los datos.'
+series: docker-basics
+seriesTitle: Docker desde Cero
+seriesDescription: 'Aprende Docker desde cero total: contenedores, imágenes, volúmenes y Compose, verificando cada hito.'
+lang: es
+---
+
+import CodeTabs from '../../../../components/mdx/CodeTabs.astro'
+import Callout from '../../../../components/mdx/Callout.astro'
+
+Hemos llegado al final de la serie. Antes de celebrarlo, tres hábitos profesionales que separan "seguir tutoriales" de "saber lo que haces", y después **la prueba final**: apagar todo el stack, volverlo a encender y rescatar los datos de la Parte 4.
+
+Si lo logras, te doy el diploma. 🎓
+
+## 1. Los secretos fuera del YAML: `.env`
+
+En la Parte 4 dejamos la contraseña escrita en el archivo `compose.yaml`:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Así NO (secreto incrustado)',
+			code: `  db:
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pruebas`,
+			lang: 'yaml',
+		},
+	]}
+/>
+
+Para un entorno local está bien, pero ese archivo se versiona en git y viajará a otras máquinas. La buena práctica es **separar la configuración del código**: los valores cambiantes/secretos van a un archivo `.env` que NO se commitea.
+
+Crea un archivo `.env` junto al `compose.yaml`:
+
+<CodeTabs
+	items={[
+		{
+			label: '.env',
+			code: `DB_PASSWORD=root
+DB_NAME=pruebas
+`,
+			lang: 'text',
+		},
+	]}
+/>
+
+Y modifica `compose.yaml` para que los referencia:
+
+<CodeTabs
+	items={[
+		{
+			label: 'compose.yaml (con variables)',
+			code: `  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: $DB_PASSWORD
+      MYSQL_DATABASE: $DB_NAME
+    volumes:
+      - db_data:/var/lib/mysql`,
+			lang: 'yaml',
+		},
+	]}
+/>
+
+¿Cómo funciona? **Compose lee el `.env` automáticamente** (si está en la misma carpeta) y sustituye las variables por su valor a la hora de aplicar el archivo. `$DB_PASSWORD` en el YAML → `root` del `.env`.
+
+<Callout type="info" title="¿Y si el .env no existiera o le faltara una variable?">
+	Compose te avisará con un warning y sustituirá la variable por un string vacío. Guardianes del
+	Despliegue, añadid esto a vuestro check mental: si algo "no conecta" de repente, antes de tocar
+	firewalls, preguntad *¿está definida la variable?*.
+</Callout>
+
+<Callout type="tip" title="Añade .env a tu .gitignore">
+	Regla de oro: el `.env` **nunca** se sube a git (con una `.env.example` o `.env.local` como
+	plantilla si hace falta). Los secretos en repositorios son la pesadilla de la auditoría de
+	cualquier empresa.
+</Callout>
+
+Para validar que todo se resuelve bien, Compose te deja ver el resultado final sin levantar nada:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker compose config`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Imprime el `compose.yaml` ya resuelto, con las variables sustituidas. Es también tu primera herramienta de depuración: si el YAML está mal, este comando te lo dice.
+
+## 2. Que se levante solo: `restart: unless-stopped`
+
+Los contenedores son procesos; los procesos mueren. Si tu máquina se reinicia (o Docker se reinicia), tu stack no se levanta solo. La política de reinicio se declara por servicio:
+
+<CodeTabs
+	items={[
+		{
+			label: 'compose.yaml (restart)',
+			code: `services:
+  web:
+    image: mi-web:1.0
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    ...
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ...`,
+			lang: 'yaml',
+		},
+	]}
+/>
+
+`restart: unless-stopped` significa: _"si el contenedor muere o el daemon se reinicia, levántalo de nuevo... a menos que me lo hayas parado tú con `docker stop`"_. Es el estándar de facto para servicios definidos por compose.
+
+<Callout type="tip" title="Ojo al matiz del unless-stopped">
+	La parte *unless-stopped* es la que te salva del bucle infernal: si tú `docker stop` el contenedor
+	a propósito, no te lo re-arranca cuando menos te lo esperes. La diferencia con el `always` es
+	sutil pero importante: con `always`, si luego se reinicia el daemon de Docker (un reboot), el
+	contenedor que paraste vuelve a arrancar igualmente; con `unless-stopped`, tu decisión se respeta
+	incluso tras el reinicio del daemon.
+</Callout>
+
+## 3. No acumules basura: `prune`
+
+Tras varias sesiones, tu máquina Docker acumula imágenes huérfanas, contenedores parados y redes sueltas. La limpieza va en dosis:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Suave (quita suspensos)',
+			code: `docker system prune`,
+			lang: 'bash',
+		},
+		{
+			label: 'Brutal (tira todo lo que no se usa)',
+			code: `docker system prune -a`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+- `docker system prune`: limpia contenedores parados, redes sin usar y cache de build.
+- añadir `-a`: además, **todas las imágenes que ningún contenedor use**.
+
+<Callout type="warning" title="Si lo dudas, deja el -a para después de cenar">
+	`prune -a` te borra imágenes que quizá no quieras volver a descargar (aunque siempre se
+	re-descargan de Docker Hub). Y ojo: **los volúmenes no se tocan**: ni con `-a` ni con `--volumes`,
+	que solo alcanza a los volúmenes anónimos (los que las imágenes oficiales crean sin nombre); un
+	named volume como `db_data` sobrevive a cualquier `prune`. Sentido común: `prune` limpia, no
+	razona. Los dos comandos que SÍ borran named volumes son `docker compose down -v` (lo viste en la
+	Parte 4) y `docker volume prune`.
+</Callout>
+
+No hagas `prune` ahora: si te descuidas con `--volumes`, perdemos el testigo de la Parte 4.
+
+## La Prueba Final 🏆
+
+Recupera la fila que creaste en la Parte 4 (la tabla `mensajes` con _"los datos sobreviven"_). Ahora vamos a apagar **todo el stack desde cero**:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal (en la carpeta del compose)',
+			code: `docker compose down`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Comprueba que no queda nada corriendo:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker compose ps   # vacío: contenedores eliminados
+docker volume ls    # pero el volumen db_data sigue ahí`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Fíjate en lo que acaba de pasar: los **contenedores** (las instancias desechables) se han ido, pero el **volumen `db_data`** (los datos) sigue en el disco. Esa es la foto mental de toda la serie en dos comandos.
+
+Ahora, el momento del orgullo: levanta el stack de nuevo **exactamente igual que la primera vez**:
+
+<CodeTabs
+	items={[
+		{
+			label: 'Terminal',
+			code: `docker compose up -d`,
+			lang: 'bash',
+		},
+	]}
+/>
+
+Espera a que `adminer` respire (gracias al healthcheck) y entra en **http://localhost:8081**. Conecta a `db` / `root` / `root` / `pruebas`, abre la tabla `mensajes`...
+
+¿Está todavía la fila _"los datos sobreviven"_?
+
+<Callout type="party" title="Si la ves: enhorabuena, lo has entendido">
+	Acabas de reproducir el escenario más temido de un junior perdido: *"apagué el servidor y perdí
+	los datos"*. Si la fila sigue ahí es porque entendiste que **los datos no vivían en los
+	contenedores**: viven en el volumen, que es independiente de la vida efímera de los contenedores.
+	Eso ya no se te olvida.
+</Callout>
+
+## El mapa mental completo
+
+Antes de despedirnos, el dibujo que deberías poder hacer de memoria:
+
+<CodeTabs items={[{
+		label: 'El mapa',
+		code: `Imagen (plantilla inmutable)  →  docker build   /  docker pull
+   │
+   └── contenedor (proceso en marcha, desechable)  →  docker run
+           │
+           └── volumen (datos, independiente)      →  -v / compose volumes
+
+Stack → compose.yaml describe servicios + red interna + healthchecks
+→ docker compose up │
+→ docker compose down (contenedores fuera, volúmenes intactos)
+→ docker compose down -v (¡y volúmenes también!)`,
+lang: 'text'
+}]} />
+
+## Y ahora, ¿qué toca aprender?
+
+Has recorrido el camino completo del contenedor: lo has corrido, le has puesto datos, has construido tu imagen y has orquestado un stack con bases de datos. Con esto ya no dependes de que nadie te "configure la máquina": configuras el mundo.
+
+Esta serie es la **hormigonera** de la siguiente que tengo preparada: **`liferay-basics`**, donde usamos exactamente este mecanismo (un `compose.yaml` con Liferay CE + MySQL) para levantar una plataforma de contenidos real, y luego la extendemos con React. Cuando la veas, todo lo de esta serie te va a sonar a _ya lo viví_.
+
+Gracias por llegar hasta aquí. 🐳
