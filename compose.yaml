@@ -2,9 +2,6 @@ name: denis-anfruns-web
 
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
     image: oc-base:4
     container_name: denis-anfruns-web-app
     init: true
