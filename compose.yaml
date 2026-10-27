@@ -6,6 +6,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: oc-base:4
+    container_name: denis-anfruns-web-app
     init: true
     user: node
 
@@ -34,6 +35,8 @@ services:
       HOME: /home/node
       HISTFILE: /dev/null
       LESSHISTFILE: "-"
+      # Evita que Astro intente escribir en ~/.config/astro (rootfs de solo lectura)
+      ASTRO_TELEMETRY_DISABLED: "1"
 
     working_dir: /workspace
     stdin_open: true
