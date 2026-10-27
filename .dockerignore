@@ -1,0 +1,14 @@
+.git
+.github
+.vscode
+node_modules
+dist
+.astro
+.output
+docs
+scratch
+.env
+.env.*
+*.log
+Thumbs.db
+.DS_Store

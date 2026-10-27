@@ -1,0 +1,61 @@
+name: denis-anfruns-web
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: oc-base:4
+    init: true
+    user: node
+
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    pids_limit: 512
+    mem_limit: 6g
+    cpus: 2.0
+    shm_size: 256m
+
+    ports:
+      - "127.0.0.1:4321:4321"
+
+    tmpfs:
+      - /tmp:mode=1777,size=512m,exec
+      - /run:mode=755,size=16m
+      - /home/node/.local/state:mode=1777,size=64m
+      - /home/node/.cache:mode=1777,size=512m
+      - /home/node/.npm:mode=1777,size=256m
+
+    environment:
+      HOME: /home/node
+      HISTFILE: /dev/null
+      LESSHISTFILE: "-"
+
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+    command: ["sleep", "infinity"]
+
+    volumes:
+      - .:/workspace
+      - oc-data-denis:/home/node/.local/share/opencode
+      - oc-config-denis:/home/node/.config/opencode
+      - oc-store:/home/node/.local/share/pnpm/store
+      - nm-denis:/workspace/node_modules
+      - nm-denis-sub:/workspace/packages/astro-search-badges/node_modules
+
+volumes:
+  oc-data-denis:
+    external: true
+  oc-config-denis:
+    external: true
+  oc-store:
+    external: true
+  nm-denis:
+    external: true
+  nm-denis-sub:
+    external: true
